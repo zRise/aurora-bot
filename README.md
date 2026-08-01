@@ -1,85 +1,92 @@
-# Aurora 💜
+# Aurora
 
-Bot pessoal de Discord para o servidor **Hylex**, que coleta estatísticas de jogadores dentro do Minecraft usando um bot Mineflayer.
+**Onde o Discord encontra o Minecraft.**
 
-## Objetivo
+Um assistente pessoal que vive ao mesmo tempo em dois mundos: as telas do servidor
+Hylex e o canal de texto do Discord. Enquanto um bot conversa com você, o outro
+caminha pelos lobbies, lê hologramas e traz o que o jogo esconde.
 
-Automatizar consultas de estatísticas e informações do servidor Hylex direto no Discord, sem precisar abrir o jogo.
+[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![discord.js](https://img.shields.io/badge/discord.js-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.js.org)
+[![Mineflayer](https://img.shields.io/badge/mineflayer-0A6E4A?style=for-the-badge)](https://github.com/PrismarineJS/mineflayer)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript)
 
-## O que faz hoje
+---
 
-- **Perfil / Stats** — busca perfil e estatísticas de jogadores (in-game e via site)
-- **Online** — lista jogadores online direto do TAB do servidor
-- **Ping** — latência do bot, da API do Discord, do Mineflayer e do sistema
-- **Top Clã / Top BW** — coleta hologramas de ranking periodicamente
-- **Clã** — informações de clãs
-- **Bridge** — encaminha mensagens de um canal do Discord para o chat do jogo
-- **Rotinas automáticas** — adição de cargo, rotação de presença, checagem de marcos, coleta de top clãs a cada 20 min
+## Sobre
+
+Aurora não é um bot comum de estatísticas. É um elo entre dois universos que
+normalmente não se tocam.
+
+De um lado, o Discord — onde as perguntas acontecem. Do outro, o servidor de
+Minecraft — onde estão as respostas. O Aurora caminha nessa fronteira: processa
+o pedido no chat e envia um personagem real para dentro do jogo buscar a
+informação.
+
+O resultado é um bot que não depende de APIs públicas ou bancos de dados
+externos. Ele simplesmente... entra no jogo, e volta com o que você pediu.
+
+## A ponte
+
+```
+DISCORD          MINE CRAFT
+   |                  |
+   |   pedido         |
+   |----------------->|
+   |                  |  caminha até o holograma
+   |                  |  lê o ranking
+   |                  |  consulta o TAB
+   |   resposta       |
+   |<-----------------|
+   |                  |
+```
+
+Dois processos, uma única identidade. O processo principal cuida do Discord;
+um processo filho controla o personagem dentro do servidor. Eles se comunicam
+por troca de mensagens internas, como dois agentes trabalhando para o mesmo time.
+
+## O que ele faz
+
+- Consulta o perfil completo de qualquer jogador, direto dentro do jogo
+- Acompanha os rankings de clãs e de BedWars lendo os hologramas do servidor
+- Mostra quem está online agora, direto da lista do servidor
+- Verifica a saúde de toda a conexão — do Discord ao Minecraft
+- Leva conversas do canal do Discord para dentro do chat do jogo
+- Trabalha em segundo plano, mantendo dados sempre atualizados
 
 ## Tecnologias
 
-- Node.js (CommonJS)
-- discord.js v14
-- mineflayer + mineflayer-pathfinder (bot in-game)
-- puppeteer-extra (scraping do site)
-- cheerio (parser de HTML)
-- PM2 (manutenção no Raspberry)
+| Tecnologia | Papel |
+| --- | --- |
+| **Node.js** | Base de todo o sistema |
+| **discord.js** | Interface com o Discord |
+| **Mineflayer** | O "corpo" dentro do Minecraft |
+| **Mineflayer-pathfinder** | Navegação pelos mapas |
+| **Puppeteer** | Leitura de perfis fora do jogo |
+| **Cheerio** | Interpretação dos dados coletados |
 
-## Estrutura
+## Como funciona
 
-```
-├── index.js              # Entry point + IPC com o Mineflayer
-├── deploy-commands.js    # Registro dos slash commands
-├── commands/             # Comandos do Discord
-├── mineflayer-bot/       # Processo filho (bot in-game)
-├── modules/              # Presence, scraper, parser, webhook, milestones
-├── embeds/               # Montagem de embeds
-├── data/                 # JSONs gerados (topclan, topbw, milestones)
-└── .env                  # Configurações (NÃO versionar)
-```
+O Aurora mantém um personagem autêntico dentro do servidor Hylex. Ele se
+movimenta, conversa, consulta painéis e lê o ambiente ao redor — da mesma forma
+que um jogador real faria.
 
-## Como iniciar
+Quando você pede algo no Discord, o pedido atravessa a ponte, o personagem
+executa a tarefa dentro do jogo e a resposta volta para a mesma conversa onde
+tudo começou. Um ciclo completo em segundos.
 
-```bash
-npm install
-npm start        # ou: node index.js
-```
+## Evolução
 
-O `index.js` inicia o Mineflayer automaticamente como processo filho (e o reinicia se cair).
+O projeto nasceu pequeno e cresceu com o tempo: começou buscando perfis de
+jogadores, depois aprendeu a ler rankings, a acompanhar o servidor em tempo
+real e a se manter conectado mesmo diante de quedas. A cada iteração, o Aurora
+ficou mais independente — menos consultas externas, mais presença real dentro
+do jogo.
 
-## Manter rodando no Raspberry (PM2)
+Ainda há muito caminho pela frente. Novos modos de jogo, mais automatizações
+e um acompanhamento mais profundo da evolução dos jogadores estão sempre no
+horizonte.
 
-```bash
-pm2 start index.js --name aurora
-pm2 save
-```
+---
 
-### Comandos úteis do PM2
-
-```bash
-pm2 status                 # status de todos os processos
-pm2 logs aurora            # ver logs em tempo real
-pm2 restart aurora         # reiniciar o bot
-pm2 stop aurora            # parar o bot
-pm2 save                   # salvar a lista de processos
-pm2 startup                # iniciar automaticamente no boot
-pm2 monit                  # monitorar CPU/RAM em tempo real
-```
-
-## Observações de configuração
-
-- Todas as variáveis sensíveis ficam em `.env` (NUNCA commitar):
-  - `DISCORD_TOKEN`, `CLIENT_ID`, `GUILD_ID`
-  - `MC_USERNAME`, `MC_PASSWORD` (conta do jogo)
-  - `DISCORD_WEBHOOK` (avisos de marcos)
-- O Mineflayer conecta no **Hylex** (`pirata.hylex.gg:25594`, versão 1.8.9, auth offline).
-- O bot do jogo usa `/login` com a senha da conta offline.
-- IDs de canais/usuários da bridge ficam no `index.js` (constantes no topo).
-- Rotinas e intervalos (ex: coleta do Top Clã) ficam no `mineflayer-bot/index.js`.
-
-## Ideias futuras
-
-- Mais minigames no scraper
-- Gráficos/evolução de estatísticas ao longo do tempo
-- Alertas de marcos via embed mais ricos
-- Painel web com status do bot
+Feito com dedicação para o universo Hylex.
