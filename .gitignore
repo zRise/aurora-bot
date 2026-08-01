@@ -1,0 +1,33 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente / segredos
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Editores / IDE
+.vscode/
+.idea/
+
+# Temporários
+tmp/
+temp/
+*.tmp
+
+# Debug (arquivos gerados de scraping/coleta)
+debug/
+mineflayer-bot/debug/
+
+# PM2
+pm2-*.log
+.pm2/
